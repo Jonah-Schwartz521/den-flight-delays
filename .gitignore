@@ -1,0 +1,9 @@
+.venv/
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+.ipynb_checkpoints/
+__pycache__/
+*.keras
+*.h5
+.DS_Store
