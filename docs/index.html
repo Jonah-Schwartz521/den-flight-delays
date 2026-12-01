@@ -18,19 +18,79 @@
     <div class="stat"><b>314K</b>flights in 2025</div>
     <div class="stat"><b>25.5%</b>delayed 15+ min</div>
     <div class="stat"><b>0.76</b>MLP ROC-AUC</div>
+    <div class="stat"><b>65%</b>of delays caught</div>
   </div>
+
   <section class="card">
     <h2>Why Denver?</h2>
-    <p>Denver International is one of the busiest airports in the world and a major hub for United, Southwest and Frontier. As a student at CU Boulder, I fly through DEN regularly and have sat through my share of its delays. Sitting at 5,400 feet beside the Rocky Mountains, it deals with everything from spring blizzards to summer afternoon thunderstorms. One late departure here can ripple across the whole country. I wanted to know how well a model could predict a delay using only what's known before the plane leaves the gate.</p>
+    <p>Denver International is one of the busiest airports in the world and a major hub for United, Southwest and Frontier. As a student at CU Boulder, I fly through DEN regularly and have sat through my share of its delays. Sitting at 5,400 feet beside the Rocky Mountains, it deals with everything from spring blizzards to summer afternoon thunderstorms. One late departure here can ripple across the whole country.</p>
+    <p><b>The question:</b> using only what's known before the plane leaves the gate (the schedule, the airline, the destination and the current weather), how well can a model predict whether a flight will leave 15 or more minutes late?</p>
   </section>
+
   <section class="card">
     <h2>The Data</h2>
-    <p>I combined two public datasets. The <b>Bureau of Transportation Statistics On-Time Performance</b> data covers every domestic flight in 2025, and I filtered it to the <b>317,686 departures from DEN</b>. I then joined <b>hourly weather observations</b> from DEN's airport weather station, sourced from Iowa State's Mesonet archive. Each flight was matched to the most recent reading at or before its scheduled departure: temperature, humidity, wind, gusts, visibility, precipitation and cloud cover. A flight counts as <b>delayed</b> if it left 15 or more minutes late, which is the industry standard.</p>
+    <p>I combined two public datasets into a single table of flights:</p>
+    <div class="grid2">
+      <div class="finding">
+        <h3>✈️ Flights</h3>
+        <p><b>Bureau of Transportation Statistics</b> On-Time Performance data, covering every domestic flight in 2025. Filtered to the <b>317,686 departures from DEN</b>, with the airline, destination, scheduled times and distance for each.</p>
+      </div>
+      <div class="finding">
+        <h3>🌨️ Weather</h3>
+        <p><b>Hourly observations</b> from DEN's airport weather station, from Iowa State's Mesonet archive. Each flight is matched to the latest reading at or before its scheduled departure: temperature, humidity, wind, gusts, visibility, precipitation and cloud cover.</p>
+      </div>
+    </div>
+    <p>A flight counts as <b>delayed</b> if it left 15 or more minutes late, which is the FAA and industry standard.</p>
   </section>
-  <figure>
-    <img src="img/delay_by_hour.png" alt="Delay rate by departure hour">
-    <figcaption>Delays pile up over the day: about 5% at 5 AM vs about 44% in the evening.</figcaption>
-  </figure>
+
+  <section class="card">
+    <h2>A First Look: Delays Build Through the Day</h2>
+    <figure>
+      <img src="img/delay_by_hour.png" alt="Delay rate by departure hour">
+      <figcaption>Share of flights delayed 15+ minutes, by scheduled departure hour.</figcaption>
+    </figure>
+    <p>The first flights of the morning almost always leave on time, with only about <b>5% delayed at 5 AM</b>. From there, the delay rate climbs steadily to about <b>44% by evening</b>. Planes fly several legs a day, so one late arrival pushes back every flight that aircraft operates afterward, and afternoon thunderstorms add to the pileup. This pattern turned out to be the single strongest signal the model learned.</p>
+  </section>
+
+  <h2>Key Findings</h2>
+  <div class="grid2">
+    <div class="finding">
+      <div class="num">0.76</div>
+      <h3>The neural network beats the baseline</h3>
+      <p>The MLP reached a ROC-AUC of 0.76, compared with 0.70 for logistic regression, by learning interactions a linear model can't.</p>
+    </div>
+    <div class="finding">
+      <div class="num">65%</div>
+      <h3>Two out of three delays caught</h3>
+      <p>When the model flags a flight, it's right 45% of the time, almost double the 25.5% base rate.</p>
+    </div>
+    <div class="finding">
+      <div class="num">#1</div>
+      <h3>Time of day matters most</h3>
+      <p>Departure hour beat every other feature, followed by airline, month, humidity and temperature.</p>
+    </div>
+    <div class="finding">
+      <div class="num">💧</div>
+      <h3>Humidity beats snow</h3>
+      <p>Snow is rare at DEN. Humidity captures storm-prone conditions far more often, so it mattered more than the precipitation flags.</p>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>How I Built It</h2>
+    <ol class="steps">
+      <li><b>Filter</b> 7 million US flights down to the 317,686 departures from Denver.</li>
+      <li><b>Join</b> each flight to the most recent airport weather reading before takeoff.</li>
+      <li><b>Engineer features:</b> handle class imbalance, fill missing weather values based on what a blank means, transform skewed columns, and encode categories and time of day.</li>
+      <li><b>Remove leakage:</b> drop every column that's only known after departure.</li>
+      <li><b>Train</b> a two-layer MLP with class weights and early stopping, then compare it with a logistic regression baseline on unseen test flights.</li>
+    </ol>
+  </section>
+
+  <div class="cta">
+    <a class="btn" href="features.html">See the Feature Engineering →</a>
+    <a class="btn alt" href="model.html">Jump to the Results →</a>
+  </div>
 </main>
-<footer>INFO 4604 · <a href="https://github.com/Jonah-Schwartz521/den-flight-delays">Code on GitHub</a></footer>
+<footer>INFO 4604 Applied Machine Learning · CU Boulder · <a href="https://github.com/Jonah-Schwartz521/den-flight-delays">Code on GitHub</a> · Photo: Doni Rath / Unsplash</footer>
 </body></html>
