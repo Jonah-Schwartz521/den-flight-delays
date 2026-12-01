@@ -21,11 +21,11 @@
   </div>
   <section class="card">
     <h2>Why Denver?</h2>
-    <p><!-- your words: DEN is a top hub, you're in Colorado, mountain weather --></p>
+    <p>Denver International is one of the busiest airports in the world and a major hub for United, Southwest and Frontier. As a student at CU Boulder, I fly through DEN regularly and have sat through my share of its delays. Sitting at 5,400 feet beside the Rocky Mountains, it deals with everything from spring blizzards to summer afternoon thunderstorms. One late departure here can ripple across the whole country. I wanted to know how well a model could predict a delay using only what's known before the plane leaves the gate.</p>
   </section>
   <section class="card">
     <h2>The Data</h2>
-    <p><!-- BTS on-time data + Iowa Mesonet hourly weather, joined at scheduled departure --></p>
+    <p>I combined two public datasets. The <b>Bureau of Transportation Statistics On-Time Performance</b> data covers every domestic flight in 2025, and I filtered it to the <b>317,686 departures from DEN</b>. I then joined <b>hourly weather observations</b> from DEN's airport weather station, sourced from Iowa State's Mesonet archive. Each flight was matched to the most recent reading at or before its scheduled departure: temperature, humidity, wind, gusts, visibility, precipitation and cloud cover. A flight counts as <b>delayed</b> if it left 15 or more minutes late, which is the industry standard.</p>
   </section>
   <figure>
     <img src="img/delay_by_hour.png" alt="Delay rate by departure hour">

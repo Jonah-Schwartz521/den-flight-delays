@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Engineering | Denver Flight Delays</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<nav>
+  <a href="index.html">The Problem</a>
+  <a href="features.html" class="active">Feature Engineering</a>
+  <a href="model.html">Model &amp; Results</a>
+</nav>
+<header class="hero">
+  <h1>Feature Engineering</h1>
+  <p>Turning 317,686 raw flights and 8,750 weather readings into model-ready data</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Cleaning the Label</h2>
+    <p>The raw data had 317,686 Denver departures. I removed 2,444 cancelled and 961 diverted flights, because a cancelled flight has no departure delay to predict. I also removed 101 flights that had no weather reading within two hours of departure. That left <b>314,180 flights</b>. The target is BTS's <code>DepDel15</code> flag: 1 if the flight left 15 or more minutes late.</p>
+  </section>
+
+  <section class="card">
+    <h2>2. Class Imbalance</h2>
+    <p>Only 25.5% of flights were delayed. A lazy model that always predicts "on time" would score 74.5% accuracy while being useless. To counter this, I gave delayed flights about three times the weight of on-time flights during training, and I judged the model on ROC-AUC, recall and F1 instead of accuracy.</p>
+    <figure>
+      <img src="img/class_balance.png" alt="Class balance">
+      <figcaption>About 3 on-time flights for every delayed one.</figcaption>
+    </figure>
+  </section>
+
+  <section class="card">
+    <h2>3. Missing Weather Values</h2>
+    <p>The weather station leaves a field blank when nothing happened, so most missing values carry meaning. Dropping those rows would have thrown away 92% of the data, and filling with the average would treat "no snow" as "average snow." Instead, I filled each column based on what a blank actually means:</p>
+    <table>
+      <tr><th>Column</th><th>Missing</th><th>What a blank means</th><th>Fill</th></tr>
+      <tr><td>Gust speed</td><td>~85%</td><td>No gusts</td><td>0 + "gusty" flag</td></tr>
+      <tr><td>Weather codes</td><td>~92%</td><td>No precipitation or fog</td><td>Snow / rain / fog / thunder flags</td></tr>
+      <tr><td>Cloud height</td><td>~5%</td><td>Clear sky</td><td>25,000 ft</td></tr>
+      <tr><td>Wind direction</td><td>~6%</td><td>Calm or variable</td><td>0</td></tr>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>4. Outliers</h2>
+    <p>I checked the minimum and maximum of every numeric column. Every extreme was real: 3,414 miles is Denver to Honolulu, and 50-knot gusts, -12°F mornings and 1.36 inches of rain in an hour all happen in Colorado. Since extreme weather is exactly what drives delays, I kept them all. Precipitation and gust speed are heavily right-skewed, though, so I applied a log transform to keep a handful of storms from dominating the network's inputs.</p>
+  </section>
+
+  <section class="card">
+    <h2>5. Encoding &amp; Scaling</h2>
+    <p>Neural networks need numbers, so I one-hot encoded airline, sky cover and destination. Destinations were grouped into the top 30 plus OTHER, to avoid hundreds of nearly empty columns. Departure hour is cyclical, since 11 PM is next to midnight and not 23 units away, so I encoded it as a sine and cosine pair. Finally, I standardized every feature to mean 0 and standard deviation 1, fitting the scaler on the training set only so no test data leaked in.</p>
+    <figure>
+      <img src="img/delay_by_hour.png" alt="Delay rate by hour">
+      <figcaption>Hour of day turned out to be the strongest feature.</figcaption>
+    </figure>
+  </section>
+
+  <div class="callout">
+    <b>Avoiding leakage:</b> The model only sees information available <i>before</i> the plane pushes back. BTS includes columns like actual departure time, taxi-out time, delay minutes and delay causes. Any of them would give away the answer and inflate the scores, so all of them were removed.
+  </div>
+</main>
+<footer>INFO 4604 · <a href="https://github.com/Jonah-Schwartz521/den-flight-delays">Code on GitHub</a></footer>
+</body></html>

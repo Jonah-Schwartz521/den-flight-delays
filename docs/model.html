@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model & Results | Denver Flight Delays</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<nav>
+  <a href="index.html">The Problem</a>
+  <a href="features.html">Feature Engineering</a>
+  <a href="model.html" class="active">Model &amp; Results</a>
+</nav>
+<header class="hero">
+  <h1>Model &amp; Results</h1>
+  <p>A multilayer perceptron vs a logistic regression baseline</p>
+</header>
+<main>
+  <div class="stats">
+    <div class="stat"><b>0.76</b>MLP ROC-AUC (baseline 0.70)</div>
+    <div class="stat"><b>65%</b>of delays caught</div>
+    <div class="stat"><b>71%</b>accuracy (baseline 64%)</div>
+  </div>
+
+  <section class="card">
+    <h2>The Network</h2>
+    <table>
+      <tr><th>Layer</th><th>Size</th><th>Purpose</th></tr>
+      <tr><td>Input</td><td>69 features</td><td>Schedule, airline, destination, weather</td></tr>
+      <tr><td>Dense + ReLU</td><td>128</td><td>Learn feature combinations</td></tr>
+      <tr><td>Dropout</td><td>30%</td><td>Prevent overfitting</td></tr>
+      <tr><td>Dense + ReLU</td><td>64</td><td>Refine patterns</td></tr>
+      <tr><td>Dropout</td><td>30%</td><td>Prevent overfitting</td></tr>
+      <tr><td>Sigmoid</td><td>1</td><td>Probability of delay</td></tr>
+    </table>
+    <p>I split the 314,180 flights 70/15/15 into training, validation and test sets, stratified so each keeps the same 25.5% delay rate. The network trains with the Adam optimizer and binary cross-entropy loss. Class weights count each delayed flight about three times as much as an on-time one, so the model can't just predict "on time" for everything. Early stopping watched validation AUC and kept the best weights, which stopped training at epoch 59 once the model stopped improving.</p>
+    <figure><img src="img/loss.png" alt="Training loss"><figcaption>Training and validation loss.</figcaption></figure>
+  </section>
+
+  <section class="card">
+    <h2>MLP vs Baseline</h2>
+    <figure><img src="img/roc.png" alt="ROC curves"><figcaption>The MLP beats logistic regression at every threshold.</figcaption></figure>
+    <figure><img src="img/confusion.png" alt="Confusion matrix"><figcaption>Test set: 47,127 flights.</figcaption></figure>
+    <p>On 47,127 flights it never saw during training, the MLP catches <b>65% of delayed flights</b>. When it flags a flight as delayed, it's right <b>45% of the time</b>, compared with a 25.5% base rate. At the same recall, the logistic regression baseline was right only 38% of the time. The neural network's hidden layers pick up interactions a linear model can't, such as a late-evening departure on a stormy summer day being far riskier than either factor alone.</p>
+  </section>
+
+  <section class="card">
+    <h2>What Drives Delays</h2>
+    <figure><img src="img/importance.png" alt="Feature importance"><figcaption>Drop in AUC when each feature is shuffled.</figcaption></figure>
+    <p>I shuffled one feature at a time and measured how much the model's AUC dropped. <b>Departure hour dominates.</b> Delays cascade through the day as late aircraft make later flights late, rising from about 5% at 5 AM to about 44% in the evening. <b>Airline</b> and <b>month</b> come next, reflecting differences in how carriers operate and the seasonal effects of summer thunderstorms and holiday traffic. Surprisingly, <b>humidity and temperature</b> beat the snow and rain flags. Precipitation is rare at DEN, so humidity captures storm-prone conditions far more often than the flags do.</p>
+  </section>
+
+  <div class="callout">
+    <b>Takeaways &amp; limits:</b> Using only what's known before departure, schedule and airport weather alone reach an AUC of 0.76. That's a meaningful early-warning signal for travelers and airline operations. The model can't see the biggest hidden causes of delay: whether the incoming aircraft is already late, crew availability, weather at the destination, and congestion across the national airspace. Adding the inbound aircraft's status would be the most valuable next step.
+  </div>
+</main>
+<footer>INFO 4604 · <a href="https://github.com/Jonah-Schwartz521/den-flight-delays">Code on GitHub</a></footer>
+</body></html>
