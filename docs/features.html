@@ -16,7 +16,7 @@
 <main>
   <section class="card">
     <h2>1. Cleaning the Label</h2>
-    <p>The raw data had 317,686 Denver departures. I removed 2,444 cancelled and 961 diverted flights, because a cancelled flight has no departure delay to predict. I also removed 101 flights that had no weather reading within two hours of departure. That left <b>314,180 flights</b>. The target is BTS's <code>DepDel15</code> flag: 1 if the flight left 15 or more minutes late.</p>
+    <p>The raw data had 317,686 Denver departures. I removed 2,444 cancelled and 961 diverted flights, because a cancelled flight has no departure delay to predict. I also removed 101 flights that had no weather reading within two hours of departure. That left <b>314,180 flights</b>, saved as a single CSV (<code>den_flights_weather_2025.csv</code>) that every later step works from. The target is BTS's <code>DepDel15</code> flag: 1 if the flight left 15 or more minutes late.</p>
   </section>
 
   <section class="card">
@@ -54,9 +54,14 @@
     </figure>
   </section>
 
+  <section class="card">
+    <h2>6. Feature Selection</h2>
+    <p>The raw BTS files have about 110 columns. I kept only 10 inputs that are known before departure: month, day of month, day of week, airline, destination, scheduled departure and arrival times, scheduled flight time and distance. I added the hourly weather readings to those. Everything recorded after pushback, such as actual times, taxi-out, delay minutes and delay causes, was removed, as were snow depth (almost always missing) and the raw weather codes, which I turned into flags. After training, permutation importance confirmed the selection: departure hour, airline, month, humidity and temperature all carry real signal.</p>
+  </section>
+
   <div class="callout">
     <b>Avoiding leakage:</b> The model only sees information available <i>before</i> the plane pushes back. BTS includes columns like actual departure time, taxi-out time, delay minutes and delay causes. Any of them would give away the answer and inflate the scores, so all of them were removed.
   </div>
 </main>
-<footer>INFO 4604 · <a href="https://github.com/Jonah-Schwartz521/den-flight-delays">Code on GitHub</a></footer>
+<footer>INFO 4604 Applied Machine Learning · CU Boulder · <a href="https://github.com/Jonah-Schwartz521/den-flight-delays">Code on GitHub</a> · Photo: Doni Rath / Unsplash</footer>
 </body></html>
