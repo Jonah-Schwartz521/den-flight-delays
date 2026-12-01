@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting Denver Flight Delays</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<nav>
+  <a href="index.html" class="active">The Problem</a>
+  <a href="features.html">Feature Engineering</a>
+  <a href="model.html">Model &amp; Results</a>
+</nav>
+<header class="hero">
+  <h1>Will My Flight Out of Denver Be Late?</h1>
+  <p>A neural network trained on 314,000 DEN departures and hourly airport weather</p>
+</header>
+<main>
+  <div class="stats">
+    <div class="stat"><b>314K</b>flights in 2025</div>
+    <div class="stat"><b>25.5%</b>delayed 15+ min</div>
+    <div class="stat"><b>0.76</b>MLP ROC-AUC</div>
+  </div>
+  <section class="card">
+    <h2>Why Denver?</h2>
+    <p><!-- your words: DEN is a top hub, you're in Colorado, mountain weather --></p>
+  </section>
+  <section class="card">
+    <h2>The Data</h2>
+    <p><!-- BTS on-time data + Iowa Mesonet hourly weather, joined at scheduled departure --></p>
+  </section>
+  <figure>
+    <img src="img/delay_by_hour.png" alt="Delay rate by departure hour">
+    <figcaption>Delays pile up over the day: about 5% at 5 AM vs about 44% in the evening.</figcaption>
+  </figure>
+</main>
+<footer>INFO 4604 · <a href="https://github.com/Jonah-Schwartz521/den-flight-delays">Code on GitHub</a></footer>
+</body></html>
